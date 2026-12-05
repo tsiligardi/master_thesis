@@ -1,65 +1,67 @@
 from Gval_sim import time_dep_G
+import json
+import os
+#simulation set up
+#check this : https://opengate-python.readthedocs.io/en/master/user_guide/user_guide_reference_simulation.html#opengate.Simulation.number_of_threads for running multiple simulations
+particle='e-'
+energy_MeV=1
+primaries=600
+energy_loss_min_eV=10e3
+time_step_model='IRT'
+cores=1
+seed=1234
+def compute_G(number,energy_ev):
+    return number*100/energy_ev
+if __name__=='__main__':
+    chem_actor=time_dep_G(particle=particle,energy_MeV=energy_MeV,primaries=primaries,energy_loss_min_eV=energy_loss_min_eV,time_step_model=time_step_model,seed=seed,cores=cores)
+    results=chem_actor.results.get_data()
+    molecule_data=chem_actor.molecule_counter.get_data()
+    print(float(results.recorded_events))
+    print(float(results.total_energy_deposit)/float(results.recorded_events))
+    total_energy_ev= float(results.total_energy_deposit)*1000 #convert total energy deposit to eV
+    records = []
+    times=[]
+    for t, species_dict in results.species.items():
+        for name, v in species_dict.items():
+            records.append({
+                "time": float(t),
+                "species": name,
+                "number": float(v["number"]),#number of counts
+                "G": compute_G(float(v["number"]),total_energy_ev),
+                #"sum_g": float(v["sum_g"]),#sum of g value
+                #"sum_g2": float(v["sum_g2"]),#sum of g value squared
+            })
 
-if __name__ == '__main__':
+    out = {
+        "meta": {
+            "particle": particle,
+            "energy_MeV": energy_MeV,
+            "primaries": primaries,
+            "energy_loss_min_eV": energy_loss_min_eV,
+            "time_step_model": time_step_model,
+            "chemistry_list": "G4EmDNAChemistry_option3",
+            "physics": "G4EmDNAPhysics_option2",
+            "time_unit": "ns (Geant4 internal)",
+        },
+        "totals": {
+            "recorded_events": int(results.recorded_events),
+            "total_energy_deposit": float(results.total_energy_deposit),
+            "accumulated_primary_energy_loss": float(results.accumulated_primary_energy_loss),
+            "aborted_events": int(results.aborted_events),
+            "killed_particles": int(results.killed_particles),
+            "mean_restricted_let": float(results.mean_restricted_let),
+            "std_restricted_let": float(results.std_restricted_let),
+            "times_to_record": [float(x) for x in results.times_to_record],
+        },
+        "species_sums": records,
+    }
 
-    actor_10keV = time_dep_G(
-        particle='e-',
-        energy_MeV=1,
-        primaries=100,
-        energy_loss_min_eV=10000,
-        time_step_model='IRT'
-    )
-
-    # Summary diagnostics
-    results = actor_10keV.results.get_data()
-
-    print("\n--- SIMULATION DIAGNOSTICS ---")
-    print("Total energy deposited:", results.total_energy_deposit)
-    print("Accumulated primary energy loss:",
-          results.accumulated_primary_energy_loss)
-    print("Recorded events:", results.recorded_events)
-    print("Killed particles:", results.killed_particles)
-    print("Reaction count:", results.reaction_count)
-
-    # Detailed molecule histories
-    molecule_data = actor_10keV.molecule_counter.get_data()
-
-    print("\n--- AVAILABLE SPECIES ---")
-    print(list(molecule_data.keys()))
-
-    # Hydrated electron history
-    species_name = 'e_aq^-1'
-
-    print("\n--- HYDRATED ELECTRON HISTORY ---")
-
-    if species_name in molecule_data:
-        electron_data = molecule_data[species_name]
-
-        for time, count in zip(
-            electron_data['time'],
-            electron_data['count']
-        ):
-            print(f"Time: {time} | Count: {count}")
-
-    else:
-        print(f"{species_name} not found in molecule counter.")
-
-    # All species histories
-    print("\n--- ALL SPECIES HISTORIES ---")
-
-    for species, data in molecule_data.items():
-        print(f"\nSpecies: {species}")
-
-        for time, count in zip(data['time'], data['count']):
-            print(f"Time: {time} | Count: {count}")
-    for name in [
-    "chemistry_starts",
-    "chemistry_stages",
-    "pre_time_step_calls",
-    "post_time_step_calls",
-    "reaction_count",
-    "recorded_events",
-    "killed_particles",
-    "accumulated_primary_energy_loss",
-    "total_energy_deposit",]:
-        print(f"{name}: {getattr(results, name, 'not available')}")
+    os.makedirs("outputs", exist_ok=True)
+    base = f'{particle}_{energy_MeV}MeV_{time_step_model}_{primaries}prim'
+    path_to_save = os.path.join('outputs', base + '.json')
+    i = 1
+    while os.path.exists(path_to_save):
+        path_to_save = os.path.join('outputs', f'{base}_{i}.json')
+        i += 1
+    with open(path_to_save, "w") as f:
+        json.dump(out, f, indent=2)

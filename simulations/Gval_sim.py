@@ -1,7 +1,8 @@
 
 import opengate as gate
 import numpy as np
-def time_dep_G(particle='e-',energy_MeV=1,primaries=1,energy_loss_min_eV=None,time_step_model='SBS'):
+
+def time_dep_G(particle='e-',energy_MeV=1,primaries=1,energy_loss_min_eV=None,time_step_model='SBS',seed=None,cores=1):
     #Defining units
     cm=gate.g4_units.cm
     MeV=gate.g4_units.MeV
@@ -37,6 +38,12 @@ def time_dep_G(particle='e-',energy_MeV=1,primaries=1,energy_loss_min_eV=None,ti
     if energy_loss_min_eV is not None:
         chem_actor.energy_loss_min = energy_loss_min_eV * eV
 
+    sim.physics_manager.apply_cuts = False #removing cut
+    chem_actor.reaction_counter.active = False #otherwise bug in Genat4DNA
+    #fixing the seed
+    if seed:
+        sim.random_seed=seed
+    sim.number_of_threads = cores #set number of threads 
     sim.run()
     return chem_actor
 
