@@ -2,7 +2,7 @@
 import opengate as gate
 import numpy as np
 
-def time_dep_G(particle='e-',energy_MeV=1,primaries=1,energy_loss_min_eV=None,time_step_model='SBS',seed=None,cores=1):
+def simple_G_sim(particle='e-',energy_MeV=1,primaries=1,energy_loss_min_eV=None,time_step_model='IRT',seed=None,cores=1,distance_cut=None):
     #Defining units
     cm=gate.g4_units.cm
     MeV=gate.g4_units.MeV
@@ -35,17 +35,20 @@ def time_dep_G(particle='e-',energy_MeV=1,primaries=1,energy_loss_min_eV=None,ti
     chem_actor.attached_to = water_box
     chem_actor.times_to_record = sample_times_ns
     #energy cut-offs
-    if energy_loss_min_eV is not None:
+    if (energy_loss_min_eV is not None) and (energy_loss_min_eV < energy_MeV*MeV/eV):
         chem_actor.energy_loss_min = energy_loss_min_eV * eV
-
+    if distance_cut:
+        pass
+        #Add a kill actor at a certain distance if needed. 
+        #Also add a momentum direction to make sure the particles actually get there
+        
     sim.physics_manager.apply_cuts = False #removing cut
     chem_actor.reaction_counter.active = False #otherwise bug in Genat4DNA
     #fixing the seed
-    if seed:
+    if seed is not None:
         sim.random_seed=seed
     sim.number_of_threads = cores #set number of threads 
-    sim.run()
+    sim.run(start_new_process=True)
     return chem_actor
-
 
 

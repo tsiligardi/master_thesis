@@ -1,4 +1,4 @@
-from Gval_sim import time_dep_G
+from Gval_sim import simple_G_sim
 import json
 import os
 import sys
@@ -16,7 +16,7 @@ cores=1
 seed = int(sys.argv[1]) if len(sys.argv) > 1 else 1 #if no seed is passed when launching the script, set to 1
 
 if __name__=='__main__':
-    chem_actor=time_dep_G(particle=particle,energy_MeV=energy_MeV,primaries=primaries,energy_loss_min_eV=energy_loss_min_eV,time_step_model=time_step_model,seed=seed,cores=cores)
+    chem_actor=simple_G_sim(particle=particle,energy_MeV=energy_MeV,primaries=primaries,energy_loss_min_eV=energy_loss_min_eV,time_step_model=time_step_model,seed=seed,cores=cores)
     results=chem_actor.results.get_data()
     print(float(results.recorded_events))
     path_base=os.path.join("output","e_time_dependent")

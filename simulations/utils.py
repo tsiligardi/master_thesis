@@ -1,6 +1,7 @@
 import json
 def compute_G(number,energy_ev):
     return number*100/energy_ev
+#saving results to .josn. Already computing G-values
 
 def save_out(results,path_to_save,meta):
     total_energy_ev= float(results.total_energy_deposit)*1000
@@ -11,7 +12,7 @@ def save_out(results,path_to_save,meta):
                 "time": float(t),
                 "species": name,
                 "number": float(v["number"]),#number of counts
-                "G": compute_G(float(v["number"]),total_energy_ev),
+                "G": compute_G(float(v["number"]),total_energy_ev),#computing G value
                 "sum_g": float(v["sum_g"]),#sum of g value
                 "sum_g2": float(v["sum_g2"]),#sum of g value squared
             })
