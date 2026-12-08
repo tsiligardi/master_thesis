@@ -6,8 +6,10 @@ import sys
 from utils import save_out
 
 particle='proton'
-energies_MeV=[100,50,10,5,2,1,0.5]
-cutoff_distances=[20,15,8.1,6.2,4.3,3.3,2.5]
+#energies_MeV=[100,50,10,5,2,1,0.5] #run until 5 MeV
+#cutoff_distances=[20,15,8.1,6.2,4.3,3.3,2.5]
+energies_MeV=[2,1,0.5]
+cutoff_distances=[4.3,3.3,2.5]
 primaries=100
 time_step_model='IRT'
 cores=1

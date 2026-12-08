@@ -1,5 +1,4 @@
 simulations/output
 simulations/__pycache__/
 simulations/example.py
-simulations/analysis.ipynb
 simulations/validations
