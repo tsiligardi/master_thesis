@@ -1,16 +1,30 @@
-import json
 
-def save_out(results,path_to_save,meta):
-    total_energy_ev= float(results.total_energy_deposit)*1000
+import json
+import numpy as np
+
+
+def numpy_converter(obj):
+    if isinstance(obj, np.ndarray):
+        return obj.tolist()
+    if isinstance(obj, np.generic):
+        return obj.item()
+    raise TypeError(
+        f"Object of type {type(obj).__name__} is not JSON serializable"
+    )
+
+
+def save_out(results, path_to_save, meta):
+    total_energy_ev = float(results.total_energy_deposit) * 1000
     records = []
+
     for t, species_dict in results.species.items():
         for name, v in species_dict.items():
             records.append({
                 "time": float(t),
                 "species": name,
-                "number": float(v["number"]),#number of counts
-                "sum_g": float(v["sum_g"]),#sum of g value
-                "sum_g2": float(v["sum_g2"]),#sum of g value squared
+                "number": float(v["number"]),
+                "sum_g": float(v["sum_g"]),
+                "sum_g2": float(v["sum_g2"]),
             })
 
     out = {
@@ -29,5 +43,6 @@ def save_out(results,path_to_save,meta):
     }
 
     with open(path_to_save, "w") as f:
-        json.dump(out, f, indent=2)
-    print('Saved')
+        json.dump(out, f, indent=2, default=numpy_converter)
+
+    print("Saved")

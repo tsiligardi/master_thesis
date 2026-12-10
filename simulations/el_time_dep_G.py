@@ -1,7 +1,7 @@
 import opengate as gate
 from utils import save_out
 import numpy as np
-
+import os
 #Simulation set up
 sim = gate.Simulation()
 
@@ -11,7 +11,7 @@ MeV = gate.g4_units.MeV
 keV = gate.g4_units.keV
 
 #Define world
-water_world=sim.world()
+water_world=sim.world
 water_world.material = 'G4_WATER'
 water_world.size = [10*cm]* 3
 
@@ -33,13 +33,37 @@ chem_actor.energy_loss_max = 10.1 * keV
 #Managers
 sim.physics_manager.physics_list_name = "G4EmStandardPhysics"
 sim.chemistry_manager.chemistry_list_name = "G4EmDNAChemistry_option3"
+sim.chemistry_manager.time_step_model = 'IRT'
 water_world.set_track_structure_em_physics("G4EmDNAPhysics_option2")
 
 #others
 sim.physics_manager.apply_cuts = False #removing cut
 chem_actor.reaction_counter.active = False #otherwise bug in Genat4DNA
-base_path_to_save=''
-if __name__=='__init__':
-    sim.run()
+sim.random_seed=12345 #Seed
+path_base=os.path.join("output","e_time_dependent")#Base path to save the output
 
+if __name__=='__main__':
+    sim.run()
+    results=chem_actor.results.get_data()
+    print(float(results.recorded_events))
+    os.makedirs(path_base, exist_ok=True)
+    base = f'{source.particle}_{source.energy.mono/MeV}MeV_{sim.chemistry_manager.time_step_model}_{source.number_of_primaries}prim'
+    path_to_save = os.path.join(path_base, base + '.json')
+    i = 1
+    while os.path.exists(path_to_save):
+        path_to_save = os.path.join(path_base, f'{base}_{i}.json')
+        i += 1
+    meta={
+            "particle": source.particle,
+            "energy_MeV": source.energy.mono/MeV,
+            "primaries": source.number_of_primaries,
+            "energy_loss_min_keV": chem_actor.energy_loss_min/keV,
+            "energy_loss_max_keV": chem_actor.energy_loss_max/keV,
+            "time_step_model": sim.chemistry_manager.time_step_model,
+            "chemistry_list": "G4EmDNAChemistry_option3",
+            "physics": "G4EmDNAPhysics_option2",
+            "time_unit": "ns (Geant4 internal)",
+            "seed":sim.random_seed
+        }
+    save_out(results,path_to_save,meta)
     
