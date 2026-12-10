@@ -27,8 +27,18 @@ source.number_of_primaries=100 #Starting with 100 primaries
 chem_actor=sim.add_actor('ChemicalCountingActor','chem_actor')
 chem_actor.attached_to = water_world
 chem_actor.times_to_record= np.logspace(-3, 3, 50)
+chem_actor.energy_loss_min = 10 * keV
+chem_actor.energy_loss_max = 10.1 * keV
 
-#Set up manag
+#Managers
+sim.physics_manager.physics_list_name = "G4EmStandardPhysics"
+sim.chemistry_manager.chemistry_list_name = "G4EmDNAChemistry_option3"
+water_world.set_track_structure_em_physics("G4EmDNAPhysics_option2")
+
+#others
+sim.physics_manager.apply_cuts = False #removing cut
+chem_actor.reaction_counter.active = False #otherwise bug in Genat4DNA
+base_path_to_save=''
 if __name__=='__init__':
     sim.run()
 
