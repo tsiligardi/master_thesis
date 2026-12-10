@@ -1,5 +1,6 @@
 import opengate as gate
 from utils import save_out
+import numpy as np
 
 #Simulation set up
 sim = gate.Simulation()
@@ -25,7 +26,9 @@ source.number_of_primaries=100 #Starting with 100 primaries
 #Actors
 chem_actor=sim.add_actor('ChemicalCountingActor','chem_actor')
 chem_actor.attached_to = water_world
-chem
+chem_actor.times_to_record= np.logspace(-3, 3, 50)
+
+#Set up manag
 if __name__=='__init__':
     sim.run()
 
