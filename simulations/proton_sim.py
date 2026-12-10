@@ -60,7 +60,7 @@ def simulation(energy_MeV, primaries, particle):
     sim.random_seed = 12345
 
     sim.run(start_new_process=True)
-    print(kill_actor)
+    print(kill_actor.number_of_killed_particles)
 
     return chem_actor, sim.chemistry_manager.time_step_model, sim.random_seed
 
@@ -68,8 +68,8 @@ def simulation(energy_MeV, primaries, particle):
 path_base = os.path.join("output", "p_E_dependent")
 
 if __name__ == '__main__':
-    energies_MeV = [4, 4.5, 5]
-    primaries = 5
+    energies_MeV = [0.5,1.5,2.5,5,10,15]
+    primaries = 2
     particle = 'proton'
 
     for energy in energies_MeV:
@@ -97,3 +97,4 @@ if __name__ == '__main__':
             "seed": seed
         }
         save_out(results, path_to_save, meta)
+        print(f'Simulation at {energy} MeV completed')
