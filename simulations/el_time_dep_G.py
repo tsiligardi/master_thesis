@@ -9,18 +9,21 @@ sim = gate.Simulation()
 cm = gate.g4_units.cm
 MeV = gate.g4_units.MeV
 keV = gate.g4_units.keV
+km = gate.g4_units.km
 
 #Define world
 water_world=sim.world
 water_world.material = 'G4_WATER'
-water_world.size = [10*cm]* 3
+water_world.size = [1*km]* 3
 
 #Define source
 source=sim.add_source('GenericSource','source')
 source.particle = 'e-'
-source.energy.mono = 1*MeV
+source.energy.mono = 0.999*MeV
 source.position.type = 'point'
 source.position.translation = [0,0,0]
+source.direction.type = 'momentum'
+source.direction.momentum = [0, 0, 1]
 source.number_of_primaries=100 #Starting with 100 primaries
 
 #Actors
