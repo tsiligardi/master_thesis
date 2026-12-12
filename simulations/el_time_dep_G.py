@@ -24,7 +24,7 @@ source.position.type = 'point'
 source.position.translation = [0,0,0]
 source.direction.type = 'momentum'
 source.direction.momentum = [0, 0, 1]
-source.number_of_primaries=100 #Starting with 100 primaries
+source.number_of_primaries=1e4 #Starting with 100 primaries
 
 #Actors
 chem_actor=sim.add_actor('ChemicalCountingActor','chem_actor')
