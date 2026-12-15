@@ -24,7 +24,7 @@ source.position.type = 'point'
 source.position.translation = [0,0,0]
 source.direction.type = 'momentum'
 source.direction.momentum = [0, 0, 1]
-source.number_of_primaries=1e4 #Starting with 100 primaries
+source.number_of_primaries=1e4
 
 #Actors
 chem_actor=sim.add_actor('ChemicalCountingActor','chem_actor')
@@ -50,7 +50,7 @@ if __name__=='__main__':
     results=chem_actor.results.get_data()
     print(float(results.recorded_events))
     os.makedirs(path_base, exist_ok=True)
-    base = f'{source.particle}_{source.energy.mono/MeV}MeV_{sim.chemistry_manager.time_step_model}_{source.number_of_primaries}prim'
+    base = f'{source.particle}_{source.energy.mono/MeV}MeV_{sim.chemistry_manager.time_step_model}_{source.number_of_primaries[0]}prim'
     path_to_save = os.path.join(path_base, base + '.json')
     i = 1
     while os.path.exists(path_to_save):
