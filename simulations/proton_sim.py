@@ -69,7 +69,7 @@ path_base = os.path.join("output", "p_E_dependent")
 
 if __name__ == '__main__':
     energies_MeV = [0.5,1.5,2.5,5,10,15]
-    primaries = 2
+    primaries = 100
     particle = 'proton'
 
     for energy in energies_MeV:
