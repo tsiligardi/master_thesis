@@ -24,7 +24,7 @@ source.position.type = 'point'
 source.position.translation = [0,0,0]
 source.direction.type = 'momentum'
 source.direction.momentum = [0, 0, 1]
-source.number_of_primaries=1e4
+source.number_of_primaries=80
 
 #Actors
 chem_actor=sim.add_actor('ChemicalCountingActor','chem_actor')
@@ -32,6 +32,8 @@ chem_actor.attached_to = water_world
 chem_actor.times_to_record= np.logspace(-3, 3, 50)
 chem_actor.energy_loss_min = 10 * keV
 chem_actor.energy_loss_max = 10.1 * keV
+chem_actor.track_only_primary = True
+chem_actor.primary_pdg_code = 11
 
 #Managers
 sim.physics_manager.physics_list_name = "G4EmStandardPhysics"
